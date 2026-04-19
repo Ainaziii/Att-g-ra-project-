@@ -1,54 +1,85 @@
-# Simple To-Do List Program
+import json
+import os
 
-tasks = []
+FILE_NAME = "tasks.json"
+
+def load_tasks():
+    if os.path.exists(FILE_NAME):
+        with open(FILE_NAME, "r") as file:
+            return json.load(file)
+    else:
+        return []
+
+def save_tasks(tasks):
+    with open(FILE_NAME, "w") as file:
+        json.dump(tasks, file)
+
+tasks = load_tasks()
 
 while True:
-    # Show the menu
     print("\n--- To-Do List ---")
     print("1. Add task")
     print("2. Show tasks")
-    print("3. Delete task")
-    print("4. Exit")
+    print("3. Mark task as done")
+    print("4. Delete task")
+    print("5. Exit")
 
-    # Get user choice
     choice = input("Choose an option: ")
 
-    # Add a new task
     if choice == "1":
-        task = input("Write your task: ")
-        tasks.append(task)
+        task_title = input("Write your task: ")
+        tasks.append({"title": task_title, "done": False})
+        save_tasks(tasks)
         print("Task added!")
 
-    # Show all tasks
     elif choice == "2":
-        if len(tasks) == 0:
+        if not tasks:
             print("No tasks yet.")
         else:
             print("\nYour tasks:")
-            for task in tasks:
-                print("-", task)
+            for idx, task in enumerate(tasks, start=1):
+                status = "✔" if task["done"] else "✘"
+                print(f"{idx}. {task['title']} [{status}]")
 
-    # Delete a task by number
     elif choice == "3":
-        if len(tasks) == 0:
+        if not tasks:
+            print("No tasks to mark as done.")
+        else:
+            for idx, task in enumerate(tasks, start=1):
+                status = "✔" if task["done"] else "✘"
+                print(f"{idx}. {task['title']} [{status}]")
+            try:
+                number = int(input("Enter task number to mark as done: "))
+                if 1 <= number <= len(tasks):
+                    tasks[number - 1]["done"] = True
+                    save_tasks(tasks)
+                    print("Task marked as done.")
+                else:
+                    print("Invalid task number.")
+            except ValueError:
+                print("Please enter a valid number.")
+
+    elif choice == "4":
+        if not tasks:
             print("No tasks to delete.")
         else:
-            for i, task in enumerate(tasks):
-                print(i + 1, "-", task)
+            for idx, task in enumerate(tasks, start=1):
+                status = "✔" if task["done"] else "✘"
+                print(f"{idx}. {task['title']} [{status}]")
+            try:
+                number = int(input("Enter task number to delete: "))
+                if 1 <= number <= len(tasks):
+                    tasks.pop(number - 1)
+                    save_tasks(tasks)
+                    print("Task deleted.")
+                else:
+                    print("Invalid task number.")
+            except ValueError:
+                print("Please enter a valid number.")
 
-            number = int(input("Enter task number to delete: "))
-            # Check that the number is valid
-            if 1 <= number <= len(tasks):
-                tasks.pop(number - 1)
-                print("Task deleted.")
-            else:
-                print("Invalid task number.")
-
-    # Exit the program
-    elif choice == "4":
+    elif choice == "5":
         print("Goodbye!")
         break
 
-    # Invalid menu option
     else:
         print("Invalid option.")
